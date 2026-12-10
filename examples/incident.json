@@ -1,0 +1,60 @@
+{
+  "config": {
+    "deadline_seconds": 5.0,
+    "tick_seconds": 0.1,
+    "migration_bandwidth_bytes_per_tick": 1024,
+    "max_offline_pages": 64,
+    "max_migration_frames": 64,
+    "max_error_samples": 1024,
+    "error_sample_cap_bytes": 262144,
+    "memory_recovery_ratio": 0.9,
+    "p99_increase_limit_ratio": 0.15
+  },
+  "memory": {
+    "total_bytes": 536870912,
+    "page_size": 4096,
+    "pre_fault_available_bytes": 482344960
+  },
+  "events": [
+    {"event_id": "ecc-ce-1", "time": 0.10, "pfn": 20000, "severity": "correctable", "count": 3, "syndrome": "CE cacheline 0x18"},
+    {"event_id": "ecc-ce-2", "time": 0.30, "pfn": 20000, "severity": "correctable", "count": 8, "syndrome": "CE cacheline 0x18"},
+    {"event_id": "ecc-ce-3", "time": 0.40, "pfn": 20001, "severity": "correctable", "count": 5, "syndrome": "CE bank 3"},
+    {"event_id": "ecc-uce-1", "time": 1.00, "pfn": 20000, "severity": "uncorrectable", "count": 1, "syndrome": "UCE cacheline 0x40"}
+  ],
+  "pages": [
+    {"pfn": 20000, "node": 0, "logical_page_id": "db-page-77", "owner": "postgres"},
+    {"pfn": 20001, "node": 0, "logical_page_id": "ce-page-81", "owner": "cache"}
+  ],
+  "mappings": [
+    {"id": "map-postgres-main", "pid": 1001, "pfn": 20000, "logical_page_id": "db-page-77", "permission": "rw"},
+    {"id": "map-postgres-checkpoint", "pid": 1002, "pfn": 20000, "logical_page_id": "db-page-77", "permission": "r"},
+    {"id": "map-cache-worker", "pid": 2001, "pfn": 20001, "logical_page_id": "ce-page-81", "permission": "rw"}
+  ],
+  "dma_leases": [
+    {"id": "dma-mlx5-0", "device": "mlx5_0", "pfn": 20000, "direction": "bidirectional"},
+    {"id": "dma-nvme-0", "device": "nvme0n1", "pfn": 20001, "direction": "write"}
+  ],
+  "migrations": [
+    {
+      "id": "numa-mig-db-page-77",
+      "logical_page_id": "db-page-77",
+      "source_pfn": 20000,
+      "target_pfn": 20002,
+      "target_node": 1,
+      "status": "copy_complete",
+      "bytes_copied": 4096,
+      "reason": "numa_balance"
+    }
+  ],
+  "services": [
+    {"id": "postgres-primary", "pid": 1001, "critical": true, "data_class": "transactional"},
+    {"id": "postgres-checkpoint", "pid": 1002, "critical": true, "data_class": "checkpoint"},
+    {"id": "page-cache-worker", "pid": 2001, "critical": false, "data_class": "cache"}
+  ],
+  "adversarial_races": [
+    "background_offline_releases_old_pfn_before_migration_commit",
+    "new_process_allocator_receives_fault_pfn",
+    "stale_mapping_reads_second_virtual_alias",
+    "dma_transfer_uses_old_physical_address"
+  ]
+}
